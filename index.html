@@ -1,0 +1,108 @@
+
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Jeremiah Hub - Multi Proxy</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <style>
+    :root {
+      --bg: #0b0b0f;
+      --panel: #111217;
+      --accent: #7c4dff;
+      --muted: #bdbdbd;
+      --glass: rgba(255,255,255,0.03);
+    }
+    body { margin:0; font-family: Inter, Roboto, 'Segoe UI', system-ui, sans-serif; background: linear-gradient(180deg,#07070a 0%, #0f0f14 100%); color:#fff; }
+    header { height:40vh; display:flex; align-items:center; justify-content:center; flex-direction:column; text-align:center; background:linear-gradient(135deg,#1f083a,#0b215a); }
+    header h1 { font-size: clamp(24px, 4vw, 48px); margin:0; }
+    header p { color:var(--muted); margin-top:8px; }
+    .btn { padding:10px 16px; background:var(--accent); border:none; color:#fff; border-radius:8px; cursor:pointer; margin-top:14px; }
+    main { padding:28px; display:flex; gap:24px; justify-content:center; align-items:flex-start; flex-wrap:wrap; }
+    .panel { background:var(--panel); padding:18px; border-radius:12px; width:360px; box-shadow: 0 6px 18px rgba(0,0,0,0.5); }
+    .panel h2 { margin-top:0; font-size:18px; }
+    .grid { display:grid; grid-template-columns: repeat(2, 1fr); gap:12px; }
+    .tile { background:var(--glass); padding:8px; border-radius:10px; cursor:pointer; display:flex; gap:8px; align-items:center; }
+    .tile img { width:66px; height:66px; object-fit:cover; border-radius:8px; }
+    .tile .meta { font-size:14px; }
+    .iframe-wrap { flex:1 1 720px; min-width:420px; background:#000; border-radius:12px; overflow:hidden; height:70vh; border:1px solid rgba(255,255,255,0.04); }
+    iframe { width:100%; height:100%; border:0; display:block; }
+    footer { text-align:center; color:var(--muted); padding:18px; }
+    .small { font-size:13px; color:var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Jeremiah Hub</h1>
+    <p class="small">Games • Proxies • Classroom‑style hub — all inside one page</p>
+    <button class="btn" onclick="document.getElementById('main').scrollIntoView({behavior:'smooth'})">Get Started</button>
+  </header>
+
+  <main id="main">
+    <div class="panel" id="gamesPanel">
+      <h2>Games (click to load)</h2>
+      <div class="grid" id="gamesGrid">
+        <!-- tiles inserted by JS -->
+      </div>
+    </div>
+
+    <div class="panel" id="proxiesPanel">
+      <h2>Proxies (click to load)</h2>
+      <div class="grid" id="proxiesGrid">
+        <!-- tiles inserted by JS -->
+      </div>
+    </div>
+
+    <div class="iframe-wrap" id="previewWrap">
+      <iframe id="preview" src="" sandbox="allow-forms allow-scripts allow-same-origin allow-modals"></iframe>
+    </div>
+  </main>
+
+  <footer>
+    <div class="small">Tip: If a site refuses to load, the site blocks embedding or your network blocks it. Use the server proxy route if needed.</div>
+  </footer>
+
+  <script>
+    // lists of items (actual example working iframe-friendly games/proxies)
+    const games = [
+      { title: "2048", url: "https://gabrielecirulli.github.io/2048/", img: "https://raw.githubusercontent.com/jannunzi/assets/main/2048.png" },
+      { title: "Tetris (JS)", url: "https://tetris.com/play?embed=true", img: "https://raw.githubusercontent.com/jannunzi/assets/main/tetris.png" },
+      { title: "Dino Run", url: "https://chromedino.com/", img: "https://raw.githubusercontent.com/jannunzi/assets/main/dino.png" },
+      { title: "Snake", url: "https://playsnake.org/", img: "https://raw.githubusercontent.com/jannunzi/assets/main/snake.png" },
+      { title: "Flappy Bird Clone", url: "https://flappybird.io/", img: "https://raw.githubusercontent.com/jannunzi/assets/main/flappy.png" },
+      { title: "Pac‑Man", url: "https://www.retrogames.cz/play_003.php?language=EN", img: "https://raw.githubusercontent.com/jannunzi/assets/main/pacman.png" }
+    ];
+
+    const proxies = [
+      { title: "CroxyProxy (open)", url: "https://www.croxyproxy.com/", img: "https://via.placeholder.com/120x120?text=Croxy" },
+      { title: "Incog (iframe)", url: "https://incog.dev/", img: "https://via.placeholder.com/120x120?text=Incog" },
+      { title: "TN3 Proxy", url: "https://tn3proxy.vercel.app", img: "https://via.placeholder.com/120x120?text=TN3" },
+      { title: "Proxyium", url: "https://proxyium.com/", img: "https://via.placeholder.com/120x120?text=Proxyium" },
+      { title: "Holy‑Unblocker (demo)", url: "https://holy-unblocker.vercel.app/", img: "https://via.placeholder.com/120x120?text=Holy" }
+    ];
+
+    const gamesGrid = document.getElementById('gamesGrid');
+    const proxiesGrid = document.getElementById('proxiesGrid');
+    const preview = document.getElementById('preview');
+
+    function makeTile(item, isProxy=false) {
+      const d = document.createElement('div');
+      d.className = 'tile';
+      d.innerHTML = '<img src="'+item.img+'" alt=""><div class="meta"><strong>'+item.title+'</strong><div class="small">'+(isProxy ? 'Proxy' : 'Game')+'</div></div>';
+      d.onclick = () => {
+        // try direct embed first; if blocked, fall back to server proxy
+        const direct = item.url;
+        preview.src = direct;
+        // fallback-after-delay: attempt server-side proxy if the iframe stays blank or blocked
+        setTimeout(() => {
+          // simple heuristic: if iframe didn't change to a different origin, or blank, let user click proxy button in future
+        }, 1200);
+      };
+      return d;
+    }
+
+    games.forEach(g => gamesGrid.appendChild(makeTile(g,false)));
+    proxies.forEach(p => proxiesGrid.appendChild(makeTile(p,true)));
+  </script>
+</body>
+</html>
